@@ -1,0 +1,58 @@
+data:
+  train_csv: "data/flows.csv"  # full dataset; pipeline will do time-aware split
+  val_csv: null
+  test_csv: null
+  timestamp_col: "timestamp"
+  label_col: "label"
+  benign_label: "BENIGN"
+  id_cols: ["flow_id"]
+  feature_cols: null
+  drop_cols: []
+  na_fill_value: 0.0
+  standardize: true
+  time_aware_split: true
+  train_frac: 0.6
+  val_frac: 0.2
+  test_frac: 0.2
+  corr_threshold: 0.95
+
+model:
+  num_classes: 2  # will be overridden based on data
+  tabular:
+    enabled: true
+    hidden_dims: [256, 128]
+    dropout: 0.3
+  sequence:
+    enabled: false
+  cnn:
+    enabled: false
+  use_binary_head: true
+  use_multiclass_head: true
+  aux_protocol_head: false
+  aux_service_head: false
+  aux_anomaly_head: false
+
+training:
+  batch_size: 128
+  max_epochs: 50
+  lr: 0.001
+  weight_decay: 0.0001
+  optimizer: "adamw"
+  grad_clip_norm: 5.0
+  early_stopping_patience: 5
+  swa_start_epoch: 10
+  mixed_precision: true
+  focal_loss_gamma: 2.0
+  focal_loss_alpha: 0.25
+  label_smoothing: 0.0
+  class_weight_power: 0.0
+  mixup_alpha: 0.0
+  device: "cuda"
+  num_workers: 4
+  random_seed: 42
+
+logging:
+  log_dir: "runs"
+  experiment_name: "ids_experiment"
+  save_best_model: true
+  save_every_epoch: false

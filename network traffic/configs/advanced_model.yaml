@@ -1,0 +1,152 @@
+data:
+  train_csv: "data/flows.csv"
+  val_csv: null
+  test_csv: null
+  timestamp_col: "timestamp"
+  label_col: "label"
+  benign_label: "BENIGN"
+  id_cols: ["flow_id"]
+  feature_cols: null
+  drop_cols: []
+  na_fill_value: 0.0
+  standardize: true
+  time_aware_split: true
+  train_frac: 0.6
+  val_frac: 0.2
+  test_frac: 0.2
+  corr_threshold: 0.95
+
+preprocessing:
+  # Feature extraction
+  window_size: "5min"
+  max_payload_bytes: 256
+  use_graph_features: false
+  use_payload_features: true
+  
+  # Feature selection
+  variance_threshold: 0.01
+  correlation_threshold: 0.95
+  importance_method: "random_forest"  # or "shap"
+  top_k_features: 100
+  
+  # Critical features to always try to retain
+  critical_features:
+    - pkt_rate
+    - byte_rate
+    - iat_mean
+    - syn_count
+    - failed_conn
+    - conn_rate
+  
+  # Scaling
+  scaling_method: "standard"
+
+model:
+  num_classes: 2  # will be overridden based on data
+  
+  # TabNet configuration - significantly better than MLP for tabular data
+  tabnet:
+    enabled: true
+    output_dim: 128
+    n_d: 64
+    n_a: 64
+    n_steps: 5
+    gamma: 1.5
+    n_independent: 2
+    n_shared: 2
+    momentum: 0.3
+    mask_type: "sparsemax"
+  
+  # Standard tabular MLP backbone (disabled when TabNet is used)
+  tabular:
+    enabled: false
+    hidden_dims: [256, 128]
+    dropout: 0.3
+  
+  # Temporal Convolutional Network for sequences (enable when you have time series features)
+  tcn:
+    enabled: false
+    num_channels: 64
+    kernel_size: 3
+    num_levels: 4
+    dropout: 0.2
+  
+  # Recurrent network for sequences (alternative to TCN, not used with TCN)
+  sequence:
+    enabled: false
+    rnn_type: "gru"
+    rnn_hidden_dim: 128
+    num_layers: 1
+    bidirectional: true
+    attention: true
+    max_seq_len: 50
+  
+  # CNN for payload data
+  cnn:
+    enabled: false
+    num_filters: 64
+    kernel_sizes: [3, 5, 7]
+    max_len: 256
+    embedding_dim: 16
+  
+  # Cross-modal attention (requires multiple branches enabled)
+  use_cross_attention: true
+  attention_dim: 128
+  
+  # Task heads
+  use_binary_head: true
+  use_multiclass_head: true
+  aux_protocol_head: false
+  aux_service_head: false
+  aux_anomaly_head: false
+  aux_heads_dim:
+    protocol: 10
+    service: 20
+
+# Self-supervised pre-training config
+pretraining:
+  enabled: false  # Set to true to run pretraining
+  epochs: 100
+  batch_size: 256
+  lr: 1e-4
+  weight_decay: 1e-5
+  min_lr: 1e-6
+  use_lr_scheduler: true
+  patience: 10
+  save_every: 10
+  projection_dim: 128
+  temperature: 0.5
+  mask_prob: 0.1
+  jitter_scale: 0.01
+  swap_prob: 0.05
+  unlabeled_data_path: null  # Optional path to unlabeled data (defaults to train_csv)
+  # After pretraining, set enabled: false and add:
+  # pretrained_path: "runs/ids_experiment_pretrained/pretrained_model.pt"
+
+training:
+  batch_size: 128
+  max_epochs: 50
+  lr: 0.001
+  weight_decay: 0.0001
+  optimizer: "adamw"
+  grad_clip_norm: 5.0
+  early_stopping_patience: 5
+  swa_start_epoch: 10
+  mixed_precision: true
+  
+  # Imbalance handling
+  focal_loss_gamma: 2.0
+  focal_loss_alpha: 0.25
+  label_smoothing: 0.1
+  class_weight_power: 0.5  # >0 enables class weighting (0.5 means sqrt of inverse freq)
+  mixup_alpha: 0.2  # >0 enables MixUp augmentation
+  
+  device: "cuda"
+  num_workers: 4
+  random_seed: 42
+
+logging:
+  log_dir: "runs"
+  experiment_name: "ids_advanced_model"
+  save_best_model: true
+  save_every_epoch: false
