@@ -1,0 +1,115 @@
+data:
+  train_csv: "data/processed/cicids2017_train.csv"
+  val_csv: "data/processed/cicids2017_val.csv"
+  test_csv: "data/processed/cicids2017_test.csv"
+  timestamp_col: null  # CICIDS2017 doesn't have explicit timestamps
+  label_col: "Label"
+  benign_label: "BENIGN"
+  id_cols: []
+  feature_cols: null  # Will use all columns except label
+  drop_cols: []
+  na_fill_value: 0.0
+  standardize: true
+  time_aware_split: false  # No timestamps available
+  train_frac: 0.7
+  val_frac: 0.15
+  test_frac: 0.15
+  corr_threshold: 0.95
+
+preprocessing:
+  window_size: 10
+  max_payload_bytes: 1500
+  use_graph_features: false
+  use_payload_features: false
+  variance_threshold: 0.01
+  correlation_threshold: 0.95
+  importance_method: "random_forest"
+  top_k_features: 50
+  critical_features: ["Flow Duration", "Total Fwd Packets", "Total Backward Packets", 
+                     "Flow Bytes/s", "Flow Packets/s", "Fwd Packet Length Mean", 
+                     "Bwd Packet Length Mean", "Flow IAT Mean"]
+  scaling_method: "standard"
+
+model:
+  num_classes: 15  # CICIDS2017 has 15 different classes (1 benign + 14 attack types)
+  tabnet:
+    enabled: true
+    n_d: 32
+    n_a: 32
+    n_steps: 5
+    gamma: 1.5
+    n_independent: 2
+    n_shared: 2
+    lambda_sparse: 0.001
+    momentum: 0.3
+    mask_type: "entmax"
+  tabular:
+    enabled: true
+    hidden_dims: [256, 128, 64]
+    dropout: 0.3
+  tcn:
+    enabled: false
+    num_channels: 128
+    kernel_size: 3
+    num_levels: 6
+    dropout: 0.2
+  sequence:
+    enabled: false
+    rnn_type: "gru"
+    rnn_hidden_dim: 128
+    num_layers: 2
+    bidirectional: true
+    attention: true
+    max_seq_len: 50
+  cnn:
+    enabled: false
+    num_filters: 64
+    kernel_sizes: [3, 5, 7]
+    max_len: 256
+    embedding_dim: 16
+  use_cross_attention: true
+  attention_dim: 128
+  use_binary_head: true
+  use_multiclass_head: true
+  aux_protocol_head: false
+  aux_service_head: false
+  aux_anomaly_head: false
+  aux_heads_dim:
+    protocol: 10
+    service: 20
+
+training:
+  batch_size: 512
+  max_epochs: 50
+  lr: 0.001
+  weight_decay: 0.01
+  optimizer: "adamw"
+  grad_clip_norm: 1.0
+  early_stopping_patience: 10
+  swa_start_epoch: 30
+  mixed_precision: true
+  focal_loss_gamma: 2.0
+  focal_loss_alpha: 0.25
+  label_smoothing: 0.1
+  class_weight_power: 0.5
+  mixup_alpha: 0.2
+  device: "cuda"
+  num_workers: 4
+  random_seed: 42
+
+pretraining:
+  enabled: false
+  unlabeled_csv: null
+  batch_size: 256
+  max_epochs: 20
+  lr: 0.001
+  temperature: 0.1
+  projection_dim: 128
+  augmentation_strength: 0.2
+  save_pretrained_model: true
+
+logging:
+  log_dir: "runs"
+  experiment_name: "cicids2017_advanced"
+  save_best_model: true
+  save_every_epoch: false

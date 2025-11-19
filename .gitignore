@@ -1,0 +1,120 @@
+# -------------------------------
+# Python cache and bytecode
+# -------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# -------------------------------
+# Virtual environments
+# -------------------------------
+.venv/
+venv/
+ENV/
+env/
+*.env
+*.dotenv
+
+# -------------------------------
+# IDE / Editor configs
+# -------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# -------------------------------
+# OS-specific files
+# -------------------------------
+.DS_Store
+Thumbs.db
+
+# -------------------------------
+# Logs and debug outputs
+# -------------------------------
+*.log
+logs/
+debug/
+crash_reports/
+
+# -------------------------------
+# Jupyter Notebook
+# -------------------------------
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# -------------------------------
+# ML / DL models
+# -------------------------------
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.pkl
+checkpoints/
+models/
+artifacts/
+
+# -------------------------------
+# Training runs & experiments
+# -------------------------------
+runs/
+tensorboard/
+wandb/
+mlruns/
+lightning_logs/
+
+# -------------------------------
+# Data (Large raw datasets)
+# -------------------------------
+MachineLearningCVE/
+data/raw/
+datasets/
+*.zip
+*.tar.gz
+
+# -------------------------------
+# Processed data
+# -------------------------------
+data/processed/
+data/interim/
+data/cache/
+
+# -------------------------------
+# Temporary sample/mock data
+# -------------------------------
+ids_pipeline/mock_flows.csv
+samples/
+tmp/
+temp/
+*.temp
+*.tmp
+*.~
+
+# -------------------------------
+# Reports / generated outputs
+# -------------------------------
+evaluation_*/
+benchmarks_*/
+predictions_*.csv
+reports/
+output/
+results/
+
+# -------------------------------
+# Backup files
+# -------------------------------
+*.bak
+*.old
+
+# -------------------------------
+# Exclude secrets or tokens
+# -------------------------------
+*.key
+*.pem
+*.crt
+*.token
+*.secret
