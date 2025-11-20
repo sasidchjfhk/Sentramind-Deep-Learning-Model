@@ -30,7 +30,7 @@ class TabNetBackbone(nn.Module):
             mask_type=tabnet_config.mask_type,
         )
         
-        self.out_dim = tabnet_config.output_dim
+        self.out_dim = tabnet_config.n_d
     
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         """
@@ -356,6 +356,8 @@ class AdvancedIDSModel(nn.Module):
         # Process each branch
         if self.tabular_branch is not None and features is not None:
             tabular_output, attention_masks = self.tabular_branch(features)
+            if isinstance(tabular_output, (list, tuple)):
+                tabular_output = torch.stack(tabular_output, dim=0).mean(dim=0)
             branch_features["tabular"] = tabular_output
             self.feature_masks = attention_masks  # Store for interpretability
             

@@ -15,6 +15,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
 import argparse
 import logging
+from datasets import load_dataset
 
 # Add the parent directory to the path to import our modules
 sys.path.append(str(Path(__file__).parent.parent))
@@ -87,6 +88,40 @@ def load_and_combine_csvs(data_dir: str, logger) -> pd.DataFrame:
     combined_df = pd.concat(dataframes, ignore_index=True)
     logger.info(f"Combined dataset shape: {combined_df.shape}")
     
+    return combined_df
+
+
+def load_from_hf(logger) -> pd.DataFrame:
+    """Load CICIDS2017 from the Hugging Face dataset bvk/CICIDS-2017.
+
+    This uses streaming so you don't need to download CSVs manually; the data is
+    read row-by-row from Hugging Face and then combined into a single DataFrame
+    before applying the existing cleaning and splitting logic.
+    """
+    logger.info("Loading CICIDS2017 from Hugging Face dataset bvk/CICIDS-2017 (streaming mode)...")
+
+    ds = load_dataset("bvk/CICIDS-2017", split="train", streaming=True)
+
+    chunks = []
+    batch = []
+    batch_size = 10000
+
+    for i, row in enumerate(ds):
+        batch.append(row)
+        if len(batch) >= batch_size:
+            chunks.append(pd.DataFrame(batch))
+            logger.info(f"Loaded {sum(len(c) for c in chunks)} rows so far from Hugging Face...")
+            batch = []
+
+    if batch:
+        chunks.append(pd.DataFrame(batch))
+
+    if not chunks:
+        raise ValueError("No data loaded from Hugging Face dataset bvk/CICIDS-2017.")
+
+    combined_df = pd.concat(chunks, ignore_index=True)
+    logger.info(f"Finished loading Hugging Face dataset. Combined shape: {combined_df.shape}")
+
     return combined_df
 
 def clean_data(df: pd.DataFrame, logger) -> pd.DataFrame:
@@ -222,7 +257,7 @@ def save_splits(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFr
 def main():
     """Main function to prepare CICIDS2017 dataset."""
     parser = argparse.ArgumentParser(description="Prepare CICIDS2017 dataset for training")
-    parser.add_argument("--data_dir", type=str, required=True,
+    parser.add_argument("--data_dir", type=str, required=False, default=None,
                        help="Directory containing CICIDS2017 CSV files")
     parser.add_argument("--output_dir", type=str, default="data/processed",
                        help="Output directory for processed files")
@@ -234,6 +269,8 @@ def main():
                        help="Fraction for test set")
     parser.add_argument("--random_seed", type=int, default=42,
                        help="Random seed for reproducibility")
+    parser.add_argument("--source", type=str, default="local", choices=["local", "hf"],
+                       help="Data source: 'local' CSVs or 'hf' Hugging Face dataset")
     
     args = parser.parse_args()
     
@@ -242,8 +279,13 @@ def main():
     logger.info("Starting CICIDS2017 dataset preparation...")
     
     try:
-        # Load and combine CSV files
-        combined_df = load_and_combine_csvs(args.data_dir, logger)
+        # Load and combine data either from local CSVs or Hugging Face
+        if args.source == "hf":
+            combined_df = load_from_hf(logger)
+        else:
+            if not args.data_dir:
+                parser.error("--data_dir is required when --source=local")
+            combined_df = load_and_combine_csvs(args.data_dir, logger)
         
         # Clean the data
         clean_df = clean_data(combined_df, logger)

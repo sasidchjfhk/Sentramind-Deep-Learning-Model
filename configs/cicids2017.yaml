@@ -87,13 +87,13 @@ training:
   grad_clip_norm: 1.0
   early_stopping_patience: 10
   swa_start_epoch: 30
-  mixed_precision: true
+  mixed_precision: false
   focal_loss_gamma: 2.0
   focal_loss_alpha: 0.25
   label_smoothing: 0.1
   class_weight_power: 0.5
   mixup_alpha: 0.2
-  device: "cuda"
+  device: "cpu"
   num_workers: 4
   random_seed: 42
 
